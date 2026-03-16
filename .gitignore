@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+.venv/
+venv/
+env/
+
+node_modules/
+dist/
+
+.DS_Store
+Thumbs.db
+
+Backend/uploads/
+Backend/feedback_messages.jsonl
