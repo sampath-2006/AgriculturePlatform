@@ -30,30 +30,40 @@ const fieldMeta = [
     name: "N",
     label: "Nitrogen (N)",
     placeholder: "Enter Nitrogen value",
+    min: 0,
+    max: 300,
     helper: "Helps support leafy growth and crop vigor.",
   },
   {
     name: "P",
     label: "Phosphorus (P)",
     placeholder: "Enter Phosphorus value",
+    min: 0,
+    max: 300,
     helper: "Important for root development and early growth.",
   },
   {
     name: "K",
     label: "Potassium (K)",
     placeholder: "Enter Potassium value",
+    min: 0,
+    max: 300,
     helper: "Supports plant strength, water balance, and crop quality.",
   },
   {
     name: "temperature",
     label: "Temperature",
     placeholder: "Enter temperature",
+    min: 0,
+    max: 60,
     helper: "Use the current or expected field temperature.",
   },
   {
     name: "humidity",
     label: "Humidity",
     placeholder: "Enter humidity",
+    min: 0,
+    max: 100,
     helper: "Relative humidity affects crop suitability and stress conditions.",
   },
   {
@@ -68,9 +78,32 @@ const fieldMeta = [
     name: "rainfall",
     label: "Rainfall",
     placeholder: "Enter rainfall",
+    min: 0,
+    max: 5000,
     helper: "Use recent or expected rainfall for better recommendations.",
   },
 ];
+
+function validateManualValues(form) {
+  for (const field of fieldMeta) {
+    const rawValue = form[field.name];
+    const numericValue = Number(rawValue);
+
+    if (rawValue === "" || Number.isNaN(numericValue)) {
+      return `Please enter a valid value for ${field.label}.`;
+    }
+
+    if (field.min !== undefined && numericValue < field.min) {
+      return `${field.label} must be at least ${field.min}.`;
+    }
+
+    if (field.max !== undefined && numericValue > field.max) {
+      return `${field.label} must be ${field.max} or lower.`;
+    }
+  }
+
+  return "";
+}
 
 function ResultCard({ title, recommendation, description, badgeLabel }) {
   if (!recommendation) {
@@ -120,6 +153,14 @@ export default function CropRecommendationPage() {
 
   const handleManualSubmit = async (event) => {
     event.preventDefault();
+
+    const validationError = validateManualValues(form);
+    if (validationError) {
+      setError(validationError);
+      setManualResult("");
+      return;
+    }
+
     try {
       setIsSubmittingManual(true);
       setError("");

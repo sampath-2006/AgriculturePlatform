@@ -15,3 +15,5 @@ Thumbs.db
 
 Backend/uploads/
 Backend/feedback_messages.jsonl
+.env
+Backend/.env

@@ -5,9 +5,9 @@ export const dashboardStats = [
     hint: "Andhra Pradesh, Telangana, Tamil Nadu, and platform-ready expansion points.",
   },
   {
-    label: "Prediction Modules",
+    label: "Smart Tools",
     value: "2 Live",
-    hint: "Crop recommendation and disease detection are ready to connect with your Flask APIs.",
+    hint: "Crop planning and plant health support are ready to use.",
   },
   {
     label: "Operational Scope",
@@ -19,7 +19,7 @@ export const dashboardStats = [
 export const dashboardHighlights = [
   {
     title: "Crop Recommendation",
-    subtitle: "API Ready",
+    subtitle: "Ready to Use",
     description: "Use soil nutrients and climate conditions to determine the most suitable crop for the field.",
     route: "/app/crop-recommendation",
   },
@@ -31,7 +31,7 @@ export const dashboardHighlights = [
   },
   {
     title: "Weather Insights",
-    subtitle: "Mock UI",
+    subtitle: "Weather Care",
     description: "Modern widgets for risk signals, rainfall, humidity, and timing decisions.",
     route: "/app/weather-insights",
   },

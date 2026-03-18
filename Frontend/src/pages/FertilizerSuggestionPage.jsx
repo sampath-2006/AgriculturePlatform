@@ -1,63 +1,88 @@
 import { Link } from "react-router-dom";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import PageHeader from "../components/common/PageHeader";
 import SectionCard from "../components/common/SectionCard";
 import StatCard from "../components/common/StatCard";
 import StatusBadge from "../components/common/StatusBadge";
 import { getDiseaseResult } from "../utils/diseaseStorage";
-import {
-  getPriorityTone,
-  getRecommendationByDisease,
-  parseDiseaseName,
-} from "../utils/diseaseRecommendation";
-
-function ListBlock({ title, items }) {
-  return (
-    <div className="rounded-3xl border border-slate-100 bg-slate-50 p-5">
-      <h3 className="text-lg font-semibold text-slate-950">{title}</h3>
-      <ul className="mt-4 space-y-3 text-sm leading-7 text-slate-600">
-        {items.map((item) => (
-          <li key={item} className="flex gap-3">
-            <span className="mt-2 h-2 w-2 rounded-full bg-emerald-500" />
-            <span>{item}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
+import { parseDiseaseName } from "../utils/diseaseRecommendation";
+import { getPlatformFertilizerSuggestion } from "../services/platformService";
 
 export default function FertilizerSuggestionPage() {
   const diseaseResult = getDiseaseResult();
-
-  const recommendation = useMemo(() => {
-    if (!diseaseResult?.disease) {
-      return null;
-    }
-    return getRecommendationByDisease(diseaseResult.disease);
-  }, [diseaseResult]);
-
   const parsedDisease = parseDiseaseName(diseaseResult?.disease || "");
+  const [form, setForm] = useState({
+    crop: parsedDisease.crop || "Tomato",
+    stage: "Vegetative",
+    nitrogenStatus: "Medium",
+    moisture: "Adequate",
+    location: "your field",
+  });
+  const [suggestion, setSuggestion] = useState("");
+  const [error, setError] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
 
-  if (!diseaseResult || !recommendation) {
+  useEffect(() => {
+    if (!parsedDisease.crop) {
+      return;
+    }
+
+    setForm((current) => ({ ...current, crop: parsedDisease.crop }));
+  }, [parsedDisease.crop]);
+
+  useEffect(() => {
+    async function loadSuggestion() {
+      if (!diseaseResult?.disease) {
+        return;
+      }
+
+      try {
+        setIsLoading(true);
+        setError("");
+        const response = await getPlatformFertilizerSuggestion(form);
+        setSuggestion(response.suggestion || "");
+      } catch (loadError) {
+        setError(loadError.response?.data?.error || "Unable to load fertilizer suggestion.");
+      } finally {
+        setIsLoading(false);
+      }
+    }
+
+    loadSuggestion();
+  }, [diseaseResult?.disease, form]);
+
+  const handleChange = (event) => {
+    const { name, value } = event.target;
+    setForm((current) => ({ ...current, [name]: value }));
+  };
+
+  const recommendationStatus = useMemo(() => {
+    if ((diseaseResult?.confidence || 0) >= 0.8) {
+      return "Action Now";
+    }
+    if ((diseaseResult?.confidence || 0) >= 0.55) {
+      return "Monitor Closely";
+    }
+    return "Review Result";
+  }, [diseaseResult?.confidence]);
+
+  if (!diseaseResult) {
     return (
       <div className="space-y-8">
-        <PageHeader
-          eyebrow="Recommendation Engine"
-          title="Fertilizer suggestion"
-          description="This page reads the latest disease detection result and turns it into nutrient, fertilizer, and treatment guidance."
-        />
+      <PageHeader
+        eyebrow="Nutrient Guidance"
+        title="Fertilizer suggestion"
+        description="Use the latest disease result to get supportive nutrient and field care guidance."
+      />
 
-        <SectionCard title="No disease result available" description="Run disease detection first to generate a recommendation plan.">
+        <SectionCard title="No disease result available" description="Check the crop first to unlock guidance here.">
           <div className="flex min-h-80 flex-col items-center justify-center rounded-3xl border border-dashed border-slate-200 bg-slate-50 px-6 text-center">
             <StatusBadge tone="amber">Awaiting Disease Result</StatusBadge>
             <p className="mt-4 text-2xl font-semibold text-slate-950">
               Run disease detection before opening fertilizer guidance
             </p>
             <p className="mt-4 max-w-xl text-sm leading-7 text-slate-500">
-              This feature becomes active after the Disease Detection page saves a prediction result.
-              Once you detect a disease, this page will automatically load crop-specific nutrient and
-              treatment recommendations.
+              Once a plant issue is identified, this page will show crop-specific nutrient and care suggestions.
             </p>
             <Link
               to="/app/disease-detection"
@@ -74,90 +99,130 @@ export default function FertilizerSuggestionPage() {
   return (
     <div className="space-y-8">
       <PageHeader
-        eyebrow="Recommendation Engine"
+        eyebrow="Nutrient Guidance"
         title="Fertilizer suggestion"
-        description="Disease-aware nutrient and fertilizer guidance generated from the latest detection result. This uses a rule-based mock engine today and is structured for future backend integration."
+        description="Support your crop with fertilizer guidance based on the latest plant health result."
       />
 
-      <SectionCard title="Detected issue summary" description="Top-level recommendation state derived from the disease result coming from the Disease Detection module.">
+      <SectionCard title="Plant health summary" description="A quick view of the latest crop issue and the recommended response level.">
         <div className="grid gap-5 xl:grid-cols-4">
           <StatCard
             label="Detected Disease"
-            value={recommendation.displayTitle}
-            hint="Mapped from the latest detected disease string."
+            value={parsedDisease.condition || diseaseResult.disease}
+            hint="The issue identified from the latest crop image."
           />
           <StatCard
             label="Crop"
-            value={recommendation.crop || parsedDisease.crop || "Unknown"}
-            hint="Crop name inferred from the disease result."
+            value={parsedDisease.crop || form.crop || "Unknown"}
+            hint="The crop linked to the latest result."
           />
           <StatCard
             label="Confidence"
             value={`${((diseaseResult.confidence || 0) * 100).toFixed(2)}%`}
-            hint="Prediction confidence returned by the disease detection model."
+            hint="How strongly the result matches the uploaded image."
           />
           <StatCard
             label="Recommendation Status"
-            value={recommendation.priority === "high" ? "Action Now" : recommendation.priority === "preventive" ? "Preventive" : "Monitor"}
-            hint={recommendation.recommendationStatus}
+            value={recommendationStatus}
+            hint="Use this as a quick guide for how urgently to respond."
           />
         </div>
 
         <div className="mt-6 flex flex-wrap gap-3">
-          <StatusBadge tone={getPriorityTone(recommendation.priority)}>
-            {recommendation.priority === "high" ? "High Priority" : recommendation.priority === "preventive" ? "Preventive" : "Monitor"}
+          <StatusBadge tone={(diseaseResult.confidence || 0) >= 0.8 ? "rose" : "amber"}>
+            {(diseaseResult.confidence || 0) >= 0.8 ? "High Priority" : "Monitor"}
           </StatusBadge>
-          <StatusBadge tone="blue">{recommendation.conditionType}</StatusBadge>
-          <StatusBadge tone="emerald">{parsedDisease.condition || recommendation.displayTitle}</StatusBadge>
+          <StatusBadge tone="blue">Guidance Ready</StatusBadge>
+          <StatusBadge tone="emerald">{parsedDisease.condition || "Detected condition"}</StatusBadge>
         </div>
       </SectionCard>
 
       <div className="grid gap-6 xl:grid-cols-[1.4fr_0.9fr]">
         <div className="space-y-6">
-          <SectionCard title="Recommendation sections" description="Action-oriented guidance organized for agronomic follow-up.">
+          <SectionCard title="Field details" description="Adjust crop stage, nitrogen level, moisture, and location for more relevant guidance.">
             <div className="grid gap-4 md:grid-cols-2">
-              <div className="rounded-3xl border border-slate-100 bg-slate-50 p-5">
-                <h3 className="text-lg font-semibold text-slate-950">Immediate action</h3>
-                <p className="mt-3 text-sm leading-7 text-slate-600">{recommendation.immediateAction}</p>
-              </div>
-              <div className="rounded-3xl border border-slate-100 bg-slate-50 p-5">
-                <h3 className="text-lg font-semibold text-slate-950">Nutrient support</h3>
-                <p className="mt-3 text-sm leading-7 text-slate-600">{recommendation.nutrientSupport}</p>
-              </div>
-              <div className="rounded-3xl border border-slate-100 bg-slate-50 p-5">
-                <h3 className="text-lg font-semibold text-slate-950">Fertilizer suggestion</h3>
-                <p className="mt-3 text-sm leading-7 text-slate-600">{recommendation.fertilizerRecommendation}</p>
-              </div>
-              <div className="rounded-3xl border border-slate-100 bg-slate-50 p-5">
-                <h3 className="text-lg font-semibold text-slate-950">Spray / treatment support</h3>
-                <p className="mt-3 text-sm leading-7 text-slate-600">{recommendation.treatmentGuidance}</p>
-              </div>
-              <div className="rounded-3xl border border-slate-100 bg-slate-50 p-5 md:col-span-2">
-                <h3 className="text-lg font-semibold text-slate-950">Soil care advice</h3>
-                <p className="mt-3 text-sm leading-7 text-slate-600">{recommendation.soilCareAdvice}</p>
-              </div>
+              <label className="flex flex-col gap-2">
+                <span className="text-sm font-medium text-slate-700">Crop</span>
+                <input
+                  name="crop"
+                  value={form.crop}
+                  onChange={handleChange}
+                  className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition focus:border-emerald-400 focus:bg-white"
+                />
+              </label>
+              <label className="flex flex-col gap-2">
+                <span className="text-sm font-medium text-slate-700">Location</span>
+                <input
+                  name="location"
+                  value={form.location}
+                  onChange={handleChange}
+                  className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition focus:border-emerald-400 focus:bg-white"
+                />
+              </label>
+              <label className="flex flex-col gap-2">
+                <span className="text-sm font-medium text-slate-700">Crop stage</span>
+                <select
+                  name="stage"
+                  value={form.stage}
+                  onChange={handleChange}
+                  className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition focus:border-emerald-400 focus:bg-white"
+                >
+                  <option value="Vegetative">Vegetative</option>
+                  <option value="Flowering">Flowering</option>
+                  <option value="Fruiting">Fruiting</option>
+                  <option value="Maturity">Maturity</option>
+                </select>
+              </label>
+              <label className="flex flex-col gap-2">
+                <span className="text-sm font-medium text-slate-700">Nitrogen status</span>
+                <select
+                  name="nitrogenStatus"
+                  value={form.nitrogenStatus}
+                  onChange={handleChange}
+                  className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition focus:border-emerald-400 focus:bg-white"
+                >
+                  <option value="Low">Low</option>
+                  <option value="Medium">Medium</option>
+                  <option value="High">High</option>
+                </select>
+              </label>
+              <label className="flex flex-col gap-2 md:col-span-2">
+                <span className="text-sm font-medium text-slate-700">Field moisture</span>
+                <select
+                  name="moisture"
+                  value={form.moisture}
+                  onChange={handleChange}
+                  className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition focus:border-emerald-400 focus:bg-white"
+                >
+                  <option value="Low">Low</option>
+                  <option value="Adequate">Adequate</option>
+                  <option value="High">High</option>
+                </select>
+              </label>
             </div>
           </SectionCard>
 
-          <SectionCard title="Recommended workflow" description="Stage-wise cards to help the grower respond in sequence.">
-            <div className="grid gap-4 md:grid-cols-3">
-              {recommendation.stageCards.map((stageCard) => (
-                <div key={stageCard.title} className="rounded-3xl border border-slate-100 bg-white p-5 shadow-sm">
-                  <p className="text-xs font-semibold uppercase tracking-[0.24em] text-emerald-600">{stageCard.title}</p>
-                  <p className="mt-4 text-sm leading-7 text-slate-600">{stageCard.detail}</p>
-                </div>
-              ))}
+          <SectionCard title="Fertilizer guidance" description="Simple nutrient guidance based on the crop issue and field conditions.">
+            <div className="rounded-3xl border border-slate-100 bg-slate-50 p-5">
+              <p className="text-sm leading-7 text-slate-600">
+                {isLoading ? "Loading fertilizer guidance..." : suggestion || "Fertilizer guidance will appear here shortly."}
+              </p>
             </div>
+
+            {error ? (
+              <div className="mt-4 rounded-3xl bg-rose-50 p-5 text-sm leading-7 text-rose-700">{error}</div>
+            ) : null}
           </SectionCard>
         </div>
 
         <div className="space-y-6">
-          <ListBlock title="Precautions" items={recommendation.precautions} />
-
-          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-1">
-            <ListBlock title="Do" items={recommendation.dos} />
-            <ListBlock title="Don't" items={recommendation.donts} />
-          </div>
+          <SectionCard title="Next steps" description="A simple way to use the result in the field.">
+            <div className="space-y-4 text-sm leading-7 text-slate-600">
+              <p>Review the detected disease and confidence before applying major corrective inputs.</p>
+              <p>Adjust nitrogen and moisture inputs above to match real field conditions.</p>
+              <p>Use this guidance as a planning aid before applying fertilizer in the field.</p>
+            </div>
+          </SectionCard>
 
           <SectionCard title="Consult expert" description="Escalate when the issue is spreading or when field symptoms are not matching the recommendation cleanly.">
             <div className="rounded-3xl bg-slate-950 p-6 text-white">

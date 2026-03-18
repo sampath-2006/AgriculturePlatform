@@ -4,18 +4,28 @@ import SectionCard from "../components/common/SectionCard";
 import StatusBadge from "../components/common/StatusBadge";
 import ForecastDayCard from "../components/weather/ForecastDayCard";
 import WeatherMetricCard from "../components/weather/WeatherMetricCard";
-import {
-  getSupportedCities,
-  getWeatherByCity,
-  getWeatherByCoordinates,
-} from "../services/weatherService";
-import {
-  formatWeatherTimestamp,
-  getCurrentPosition,
-  getFieldAlert,
-  getSprayWindow,
-  getWeatherRecommendations,
-} from "../utils/weatherUtils";
+import { getWeatherByCity, getWeatherByCoordinates } from "../services/weatherService";
+import { formatWeatherTimestamp, getCurrentPosition } from "../utils/weatherUtils";
+
+function getFriendlyWeatherError(error, fallback) {
+  if (error?.code === 1) {
+    return "Location permission denied. Use the manual city option below.";
+  }
+
+  if (error?.response?.data?.error) {
+    return error.response.data.error;
+  }
+
+  if (error?.code === "ECONNABORTED") {
+    return "The weather request timed out. Please try again.";
+  }
+
+  if (error?.message === "Network Error") {
+    return "We could not load weather details right now. Please try again in a moment.";
+  }
+
+  return fallback;
+}
 
 export default function WeatherInsightsPage() {
   const [weatherData, setWeatherData] = useState(null);
@@ -23,39 +33,60 @@ export default function WeatherInsightsPage() {
   const [errorMessage, setErrorMessage] = useState("");
   const [manualCity, setManualCity] = useState("Hyderabad");
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [locationStatus, setLocationStatus] = useState("loading");
+
+  const applyWeatherPayload = (payload) => {
+    setWeatherData(payload);
+    setStatus("ready");
+    setErrorMessage("");
+  };
 
   const loadWeatherFromCurrentLocation = async () => {
     try {
-      setStatus("loading");
+      setLocationStatus("loading");
+      setStatus(weatherData ? "refreshing" : "loading");
       setErrorMessage("");
       const position = await getCurrentPosition();
+      setLocationStatus("success");
       const payload = await getWeatherByCoordinates(
         position.coords.latitude,
         position.coords.longitude
       );
-      setWeatherData(payload);
-      setStatus("ready");
+      applyWeatherPayload(payload);
     } catch (error) {
-      if (error.code === 1) {
-        setStatus("denied");
-        setErrorMessage("Location permission denied. Use the manual city fallback below.");
+      console.error("[WeatherInsightsPage] Failed to load weather from geolocation", error);
+      if (error?.code === 1) {
+        setLocationStatus("denied");
       } else {
-        setStatus("error");
-        setErrorMessage(error.message || "Unable to fetch location-aware weather.");
+        setLocationStatus("error");
       }
+      setStatus(weatherData ? "ready" : "error");
+      setErrorMessage(
+        getFriendlyWeatherError(error, "Unable to fetch weather for your current location.")
+      );
     }
   };
 
   const loadWeatherFromCity = async (cityName) => {
+    const trimmedCity = cityName.trim();
+    if (!trimmedCity) {
+      setStatus(weatherData ? "ready" : "error");
+      setErrorMessage("Please enter a city name before loading weather.");
+      return;
+    }
+
     try {
       setIsRefreshing(true);
+      setStatus(weatherData ? "refreshing" : "loading");
       setErrorMessage("");
-      const payload = await getWeatherByCity(cityName);
-      setWeatherData(payload);
-      setStatus("ready");
+      const payload = await getWeatherByCity(trimmedCity);
+      applyWeatherPayload(payload);
     } catch (error) {
-      setStatus("error");
-      setErrorMessage(error.message || "Unable to fetch weather for that city.");
+      console.error("[WeatherInsightsPage] Failed to load weather by city", error);
+      setStatus(weatherData ? "ready" : "error");
+      setErrorMessage(
+        getFriendlyWeatherError(error, "Unable to fetch weather for that city.")
+      );
     } finally {
       setIsRefreshing(false);
     }
@@ -66,28 +97,26 @@ export default function WeatherInsightsPage() {
   }, []);
 
   const fieldAlert = useMemo(
-    () => (weatherData ? getFieldAlert(weatherData.current) : null),
+    () => weatherData?.fieldAlert || null,
     [weatherData]
   );
 
   const sprayWindow = useMemo(
-    () => (weatherData ? getSprayWindow(weatherData.current) : null),
+    () => weatherData?.sprayWindow || null,
     [weatherData]
   );
 
   const recommendations = useMemo(
-    () => (weatherData ? getWeatherRecommendations(weatherData.current) : null),
+    () => weatherData?.recommendations || null,
     [weatherData]
   );
-
-  const supportedCities = getSupportedCities();
 
   return (
     <div className="space-y-8">
       <PageHeader
-        eyebrow="Location-Aware Module"
+        eyebrow="Weather Care"
         title="Weather insights"
-        description="This module detects the user's current location with the browser Geolocation API, then loads weather insights, field alerts, spray guidance, and a 5-day forecast."
+        description="Use your current location or enter a city to view weather conditions, crop alerts, spray timing, and a 5-day forecast."
         actions={
           <div className="flex flex-wrap gap-3">
             <button
@@ -95,14 +124,14 @@ export default function WeatherInsightsPage() {
               onClick={loadWeatherFromCurrentLocation}
               className="rounded-2xl bg-slate-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-emerald-600"
             >
-              {status === "loading" ? "Detecting location..." : "Use Current Location"}
+              {locationStatus === "loading" ? "Checking location..." : "Use Current Location"}
             </button>
             <button
               type="button"
               onClick={() => loadWeatherFromCity(manualCity)}
               className="rounded-2xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-emerald-200 hover:text-emerald-700"
             >
-              {isRefreshing ? "Refreshing..." : "Refresh Weather"}
+              {isRefreshing ? "Loading..." : "Check City Weather"}
             </button>
           </div>
         }
@@ -110,35 +139,31 @@ export default function WeatherInsightsPage() {
 
       <SectionCard
         title="Location and access"
-        description="If geolocation is denied or unavailable, use the manual fallback to load weather by city."
+        description="Choose your current location or search by city anytime."
       >
         <div className="grid gap-4 xl:grid-cols-[1.2fr_1fr_auto]">
           <label className="flex flex-col gap-2">
-            <span className="text-sm font-medium text-slate-700">Manual city input</span>
+            <span className="text-sm font-medium text-slate-700">City name</span>
             <input
               value={manualCity}
               onChange={(event) => setManualCity(event.target.value)}
-              list="supported-weather-cities"
               placeholder="Enter city name"
               className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition focus:border-emerald-400 focus:bg-white"
             />
-            <datalist id="supported-weather-cities">
-              {supportedCities.map((city) => (
-                <option key={city} value={city} />
-              ))}
-            </datalist>
           </label>
 
           <div className="rounded-2xl border border-slate-100 bg-slate-50 px-4 py-3 text-sm text-slate-600">
-            <p className="font-medium text-slate-800">Permission status</p>
+            <p className="font-medium text-slate-800">Location status</p>
             <p className="mt-2">
-              {status === "loading"
-                ? "Requesting browser location access..."
-                : status === "denied"
-                  ? "Permission denied"
-                  : status === "error"
-                    ? "Error encountered"
-                    : "Location connected"}
+              {locationStatus === "loading"
+                ? "Asking for location access..."
+                : locationStatus === "success"
+                  ? "Location found"
+                  : locationStatus === "denied"
+                    ? "Permission denied"
+                    : locationStatus === "error"
+                      ? "Location could not be read"
+                      : "Idle"}
             </p>
           </div>
 
@@ -147,21 +172,28 @@ export default function WeatherInsightsPage() {
             onClick={() => loadWeatherFromCity(manualCity)}
             className="self-end rounded-2xl bg-emerald-500 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-400"
           >
-            Load City
+            Check City
           </button>
         </div>
 
         {errorMessage ? (
           <div className="mt-4 rounded-3xl bg-amber-50 p-5 text-sm leading-7 text-amber-700">
-            {errorMessage}
+            <p>{errorMessage}</p>
+            <button
+              type="button"
+              onClick={() => loadWeatherFromCity(manualCity)}
+              className="mt-4 rounded-2xl bg-white px-4 py-2 font-semibold text-slate-800 shadow-sm transition hover:bg-slate-100"
+            >
+              Retry
+            </button>
           </div>
         ) : null}
       </SectionCard>
 
-      {status === "loading" && !weatherData ? (
-        <SectionCard title="Fetching current location weather" description="Please wait while the app reads the browser location and prepares field weather insights.">
+      {(status === "loading" || status === "refreshing") && !weatherData ? (
+        <SectionCard title="Fetching weather data" description="Please wait while weather details are being prepared.">
           <div className="flex min-h-64 items-center justify-center rounded-3xl bg-slate-50 text-center text-sm text-slate-500">
-            Loading current-location weather data...
+            Loading weather details...
           </div>
         </SectionCard>
       ) : null}
@@ -184,7 +216,7 @@ export default function WeatherInsightsPage() {
             <WeatherMetricCard
               label="Rainfall"
               value={`${weatherData.current.rainfall} mm`}
-              detail="Short-term rainfall estimate used for advisory calculations."
+              detail="Recent rainfall estimate for planning field work."
               tone="emerald"
             />
             <WeatherMetricCard
@@ -198,36 +230,48 @@ export default function WeatherInsightsPage() {
           <div className="grid gap-6 xl:grid-cols-[1.5fr_0.9fr]">
             <SectionCard
               title="Field advisory status"
-              description="Weather-derived spray and field-risk intelligence updates automatically from the current weather conditions."
+              description="Simple weather-based guidance for field work and spray decisions."
             >
               <div className="grid gap-4 md:grid-cols-2">
                 <div className="rounded-3xl border border-slate-100 bg-slate-50 p-5">
-                  <StatusBadge tone={fieldAlert.tone}>{fieldAlert.label}</StatusBadge>
-                  <p className="mt-4 text-sm leading-7 text-slate-600">{fieldAlert.detail}</p>
+                  <StatusBadge tone={fieldAlert?.tone || "emerald"}>
+                    {fieldAlert?.label || "Stable field conditions"}
+                  </StatusBadge>
+                  <p className="mt-4 text-sm leading-7 text-slate-600">
+                    {fieldAlert?.detail || "Weather insights will appear here."}
+                  </p>
                 </div>
                 <div className="rounded-3xl border border-slate-100 bg-slate-50 p-5">
-                  <StatusBadge tone="emerald">{sprayWindow.label}</StatusBadge>
-                  <p className="mt-4 text-sm leading-7 text-slate-600">{sprayWindow.detail}</p>
+                  <StatusBadge tone="emerald">{sprayWindow?.label || "Spray guidance"}</StatusBadge>
+                  <p className="mt-4 text-sm leading-7 text-slate-600">
+                    {sprayWindow?.detail || "Spray timing guidance will appear here."}
+                  </p>
                 </div>
               </div>
             </SectionCard>
 
             <SectionCard
               title="Recommendation cards"
-              description="Weather-driven field decisions that update dynamically."
+              description="Helpful suggestions based on the latest weather conditions."
             >
               <div className="space-y-4">
                 <div className="rounded-3xl border border-slate-100 bg-slate-50 p-5">
                   <p className="text-sm font-semibold text-slate-900">Irrigation advice</p>
-                  <p className="mt-3 text-sm leading-7 text-slate-600">{recommendations.irrigationAdvice}</p>
+                  <p className="mt-3 text-sm leading-7 text-slate-600">
+                    {recommendations?.irrigationAdvice || "Irrigation advice will appear here."}
+                  </p>
                 </div>
                 <div className="rounded-3xl border border-slate-100 bg-slate-50 p-5">
                   <p className="text-sm font-semibold text-slate-900">Spray advice</p>
-                  <p className="mt-3 text-sm leading-7 text-slate-600">{recommendations.sprayAdvice}</p>
+                  <p className="mt-3 text-sm leading-7 text-slate-600">
+                    {recommendations?.sprayAdvice || "Spray advice will appear here."}
+                  </p>
                 </div>
                 <div className="rounded-3xl border border-slate-100 bg-slate-50 p-5">
                   <p className="text-sm font-semibold text-slate-900">Crop care alert</p>
-                  <p className="mt-3 text-sm leading-7 text-slate-600">{recommendations.cropCareAlert}</p>
+                  <p className="mt-3 text-sm leading-7 text-slate-600">
+                    {recommendations?.cropCareAlert || "Crop care alert will appear here."}
+                  </p>
                 </div>
               </div>
             </SectionCard>
@@ -235,7 +279,7 @@ export default function WeatherInsightsPage() {
 
           <SectionCard
             title="5-day forecast"
-            description="Short forecast cards derived from the current location weather model."
+            description="A quick look at the coming days to support planning."
           >
             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
               {weatherData.forecast.map((day) => (

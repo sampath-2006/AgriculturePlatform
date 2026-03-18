@@ -12,8 +12,8 @@ const landingCards = [
     route: "/app/disease-detection",
   },
   {
-    title: "Decision Dashboard",
-    description: "Explore weather, fertilizer, market, support, and land-yield modules in one place.",
+    title: "Smart Dashboard",
+    description: "See weather, fertilizer guidance, market prices, support, and planning in one place.",
     route: "/app/dashboard",
   },
 ];
@@ -26,15 +26,14 @@ export default function LandingPage() {
           <div className="flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-3xl">
               <p className="text-xs font-semibold uppercase tracking-[0.35em] text-emerald-300">
-                Agriculture Platform
+                FieldScholar
               </p>
               <h1 className="mt-6 text-4xl font-semibold tracking-tight text-white md:text-6xl">
-                Modern agricultural intelligence for crop decisions and plant health.
+                Smart farming tools for better crop decisions and healthier fields.
               </h1>
               <p className="mt-6 max-w-2xl text-base leading-8 text-slate-300 md:text-lg">
-                Built with React, Vite, JavaScript, and Tailwind CSS as a cleaner, premium,
-                agriculture-focused frontend. Crop recommendation and disease detection are
-                prioritized as live backend-connected experiences.
+                Smart tools to help farmers make better decisions about crops, plant health,
+                market prices, weather, and field planning.
               </p>
               <div className="mt-8 flex flex-wrap gap-4">
                 <Link
@@ -57,7 +56,7 @@ export default function LandingPage() {
             <div className="grid gap-4 md:grid-cols-3 lg:w-[34rem] lg:grid-cols-1">
               {landingCards.map((card) => (
                 <div key={card.title} className="rounded-3xl border border-white/10 bg-black/20 p-5">
-                  <p className="text-xs uppercase tracking-[0.25em] text-emerald-300">Feature</p>
+                  <p className="text-xs uppercase tracking-[0.25em] text-emerald-300">Tool</p>
                   <h2 className="mt-4 text-xl font-semibold">{card.title}</h2>
                   <p className="mt-3 text-sm leading-7 text-slate-300">{card.description}</p>
                   <Link

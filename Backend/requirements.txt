@@ -1,7 +1,12 @@
+bcrypt
 flask
 flask-cors
 joblib
 numpy
 Pillow
+PyJWT
+python-dotenv
+requests
 tensorflow
+waitress
 werkzeug

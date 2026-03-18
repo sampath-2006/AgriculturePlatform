@@ -68,13 +68,13 @@ export default function DiseaseDetectionPage() {
   return (
     <div className="space-y-8">
       <PageHeader
-        eyebrow="Live Backend Module"
+        eyebrow="Plant Health"
         title="Disease detection"
-        description="Upload a crop image, preview it, and submit the file to your Flask endpoint at /api/disease/predict."
+        description="Upload a clear crop image to identify likely disease symptoms and get guidance for the next step."
       />
 
       <div className="grid gap-6 xl:grid-cols-[1.3fr_0.8fr]">
-        <SectionCard title="Image upload workflow" description="Preview-first design for a clean disease detection experience.">
+        <SectionCard title="Upload crop image" description="Choose a clear photo of the affected leaf or plant for a better result.">
           <form className="space-y-5" onSubmit={handleSubmit}>
             <label className="flex min-h-56 cursor-pointer flex-col items-center justify-center rounded-3xl border border-dashed border-slate-300 bg-slate-50 px-6 py-10 text-center transition hover:border-emerald-300 hover:bg-white">
               <span className="text-sm font-semibold text-slate-700">Choose plant image</span>
@@ -99,7 +99,7 @@ export default function DiseaseDetectionPage() {
         </SectionCard>
 
         <div className="space-y-6">
-          <SectionCard title="Detection Result" description="Result card with disease, confidence, and remedy placeholder.">
+          <SectionCard title="Detection result" description="See the detected issue and how confident the result is.">
             {result ? (
               <div className="space-y-4 rounded-3xl bg-emerald-50 p-5">
                 <StatusBadge tone="emerald">Detection Ready</StatusBadge>
@@ -114,9 +114,9 @@ export default function DiseaseDetectionPage() {
                   </p>
                 </div>
                 <div>
-                  <p className="text-sm font-medium text-slate-500">Suggested Remedy</p>
+                  <p className="text-sm font-medium text-slate-500">Suggested next step</p>
                   <p className="mt-2 text-sm leading-7 text-slate-600">
-                    Add remedy guidance from agronomy rules or backend logic here in the next iteration.
+                    Review the field carefully and continue with fertilizer guidance for supportive care planning.
                   </p>
                 </div>
                 <div className="pt-2">
@@ -124,7 +124,7 @@ export default function DiseaseDetectionPage() {
                     to="/app/fertilizer-suggestion"
                     className="inline-flex rounded-2xl bg-slate-950 px-4 py-3 text-sm font-semibold text-white transition hover:bg-emerald-600"
                   >
-                    Open Fertilizer Suggestion
+                    Open Fertilizer Guidance
                   </Link>
                 </div>
               </div>
@@ -141,11 +141,11 @@ export default function DiseaseDetectionPage() {
             ) : null}
           </SectionCard>
 
-          <SectionCard title="API Integration" description="This page is ready to plug into the existing Flask backend.">
+          <SectionCard title="Helpful tips" description="A few simple ways to improve disease checks.">
             <ul className="space-y-3 text-sm leading-7 text-slate-600">
-              <li>Endpoint: `POST /api/disease/predict`</li>
-              <li>Multipart upload with image file preview</li>
-              <li>Result card designed for disease, confidence, and remedy support</li>
+              <li>Use a well-lit image with the affected leaf clearly visible.</li>
+              <li>Keep the leaf centered and avoid blurry photos.</li>
+              <li>Compare the result with what you see in the field before taking action.</li>
             </ul>
           </SectionCard>
         </div>
