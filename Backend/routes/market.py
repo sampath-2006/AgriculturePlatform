@@ -1,6 +1,7 @@
 from flask import Blueprint, jsonify, request
 from services.market_data_service import (
     get_cached_market_payload,
+    get_history_backed_payload,
     get_live_market_payload,
     get_market_history_payload,
 )
@@ -59,6 +60,14 @@ def get_market_prices():
         cached_payload = get_cached_market_payload()
         if cached_payload["rows"]:
             return jsonify(enrich_payload(cached_payload, stale=True, error_message=str(exc)))
+
+        history_payload = get_history_backed_payload()
+        if history_payload["rows"]:
+            return jsonify(enrich_payload(
+                history_payload,
+                stale=True,
+                error_message="Live market feed is unavailable. Showing the latest bundled market history instead.",
+            ))
 
         return jsonify({
             "error": str(exc),

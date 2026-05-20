@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import OptionalLoginPrompt from "../components/common/OptionalLoginPrompt";
 import PageHeader from "../components/common/PageHeader";
 import SectionCard from "../components/common/SectionCard";
 import StatusBadge from "../components/common/StatusBadge";
@@ -43,6 +44,11 @@ export default function FarmerSupportPage() {
         eyebrow="Field Support"
         title="Farmer support"
         description="View local support updates, field reminders, and advisory notes for your selected location."
+      />
+
+      <OptionalLoginPrompt
+        title="Login to keep support activity tied to your account"
+        description="You can view support updates as a guest. Sign in if you want account-linked history or future personalized support features."
       />
 
       <SectionCard title="Support queue" description="Current support items for the selected location.">

@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
+import OptionalLoginPrompt from "../components/common/OptionalLoginPrompt";
 import PageHeader from "../components/common/PageHeader";
 import SectionCard from "../components/common/SectionCard";
 import StatCard from "../components/common/StatCard";
@@ -149,6 +150,11 @@ export default function DashboardPage() {
             </Link>
           </div>
         }
+      />
+
+      <OptionalLoginPrompt
+        title="Login to save your farming workspace"
+        description="Guest access keeps every main tool open. Sign in when you want account-based features like personalized history, saved preferences, and a secure profile."
       />
 
       <div className="grid gap-5 xl:grid-cols-3">

@@ -12,8 +12,13 @@ function getFriendlyWeatherError(error, fallback) {
     return "Location permission denied. Use the manual city option below.";
   }
 
-  if (error?.response?.data?.error) {
-    return error.response.data.error;
+  const apiError = error?.response?.data?.error;
+  if (typeof apiError === "string" && apiError) {
+    return apiError;
+  }
+
+  if (apiError?.message) {
+    return apiError.message;
   }
 
   if (error?.code === "ECONNABORTED") {
@@ -34,6 +39,7 @@ export default function WeatherInsightsPage() {
   const [manualCity, setManualCity] = useState("Hyderabad");
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [locationStatus, setLocationStatus] = useState("loading");
+  const [isUsingCurrentLocation, setIsUsingCurrentLocation] = useState(true);
 
   const applyWeatherPayload = (payload) => {
     setWeatherData(payload);
@@ -46,6 +52,7 @@ export default function WeatherInsightsPage() {
       setLocationStatus("loading");
       setStatus(weatherData ? "refreshing" : "loading");
       setErrorMessage("");
+      setIsUsingCurrentLocation(true);
       const position = await getCurrentPosition();
       setLocationStatus("success");
       const payload = await getWeatherByCoordinates(
@@ -79,6 +86,7 @@ export default function WeatherInsightsPage() {
       setIsRefreshing(true);
       setStatus(weatherData ? "refreshing" : "loading");
       setErrorMessage("");
+      setIsUsingCurrentLocation(false);
       const payload = await getWeatherByCity(trimmedCity);
       applyWeatherPayload(payload);
     } catch (error) {
@@ -141,47 +149,57 @@ export default function WeatherInsightsPage() {
         title="Location and access"
         description="Choose your current location or search by city anytime."
       >
-        <div className="grid gap-4 xl:grid-cols-[1.2fr_1fr_auto]">
-          <label className="flex flex-col gap-2">
-            <span className="text-sm font-medium text-slate-700">City name</span>
-            <input
-              value={manualCity}
-              onChange={(event) => setManualCity(event.target.value)}
-              placeholder="Enter city name"
-              className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition focus:border-emerald-400 focus:bg-white"
-            />
-          </label>
+        {!isUsingCurrentLocation && (
+          <div className="grid gap-4 xl:grid-cols-[1.2fr_1fr_auto]">
+            <label className="flex flex-col gap-2">
+              <span className="text-sm font-medium text-slate-700">City name</span>
+              <input
+                value={manualCity}
+                onChange={(event) => setManualCity(event.target.value)}
+                placeholder="Enter city name"
+                className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition focus:border-emerald-400 focus:bg-white"
+              />
+            </label>
 
-          <div className="rounded-2xl border border-slate-100 bg-slate-50 px-4 py-3 text-sm text-slate-600">
-            <p className="font-medium text-slate-800">Location status</p>
-            <p className="mt-2">
-              {locationStatus === "loading"
-                ? "Asking for location access..."
-                : locationStatus === "success"
-                  ? "Location found"
-                  : locationStatus === "denied"
-                    ? "Permission denied"
-                    : locationStatus === "error"
-                      ? "Location could not be read"
-                      : "Idle"}
-            </p>
+            <div className="rounded-2xl border border-slate-100 bg-slate-50 px-4 py-3 text-sm text-slate-600">
+              <p className="font-medium text-slate-800">Location status</p>
+              <p className="mt-2">
+                {weatherData ? "Location loaded from city search" : "Enter a city name to search"}
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => loadWeatherFromCity(manualCity)}
+              className="self-end rounded-2xl bg-emerald-500 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-400"
+            >
+              Check City
+            </button>
           </div>
+        )}
 
-          <button
-            type="button"
-            onClick={() => loadWeatherFromCity(manualCity)}
-            className="self-end rounded-2xl bg-emerald-500 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-400"
-          >
-            Check City
-          </button>
-        </div>
+        {isUsingCurrentLocation && weatherData && (
+          <div className="rounded-2xl border border-slate-100 bg-slate-50 px-4 py-3 text-sm text-slate-600">
+            <p className="font-medium text-slate-800">📍 Current Location</p>
+            <p className="mt-2 text-lg font-semibold text-slate-900">
+              {weatherData.locationName}, {weatherData.state}
+            </p>
+            <p className="mt-2 text-sm text-slate-600">Detected via geolocation</p>
+          </div>
+        )}
 
         {errorMessage ? (
           <div className="mt-4 rounded-3xl bg-amber-50 p-5 text-sm leading-7 text-amber-700">
             <p>{errorMessage}</p>
             <button
               type="button"
-              onClick={() => loadWeatherFromCity(manualCity)}
+              onClick={() => {
+                if (isUsingCurrentLocation) {
+                  loadWeatherFromCurrentLocation();
+                } else {
+                  loadWeatherFromCity(manualCity);
+                }
+              }}
               className="mt-4 rounded-2xl bg-white px-4 py-2 font-semibold text-slate-800 shadow-sm transition hover:bg-slate-100"
             >
               Retry
@@ -200,11 +218,20 @@ export default function WeatherInsightsPage() {
 
       {status === "ready" && weatherData ? (
         <>
+          <div className="mb-4 rounded-3xl border border-emerald-100 bg-emerald-50 p-6">
+            <h2 className="text-2xl font-bold text-emerald-900">
+              📍 {weatherData.locationName}, {weatherData.state}
+            </h2>
+            <p className="mt-2 text-sm text-emerald-700">
+              {isUsingCurrentLocation ? "Current location" : "Selected location"}
+            </p>
+          </div>
+
           <div className="grid gap-5 xl:grid-cols-4">
             <WeatherMetricCard
               label="Current Temperature"
               value={`${weatherData.current.temperature} deg C`}
-              detail={`Location: ${weatherData.locationName}, ${weatherData.state}`}
+              detail={`Detected via ${isUsingCurrentLocation ? "geolocation" : "city search"}`}
               tone="amber"
             />
             <WeatherMetricCard

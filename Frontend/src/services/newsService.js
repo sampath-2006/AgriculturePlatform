@@ -11,7 +11,7 @@ export async function getNews(params = {}) {
 
     const response = await api.get(NEWS_API_URL, {
       params,
-      timeout: 15000,
+      timeout: 20000,
     });
 
     console.log("[newsService] News response received", {

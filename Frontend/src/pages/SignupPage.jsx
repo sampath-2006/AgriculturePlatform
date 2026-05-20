@@ -42,7 +42,7 @@ export default function SignupPage() {
             <p className="text-xs font-semibold uppercase tracking-[0.35em] text-emerald-300">FieldScholar</p>
             <h1 className="mt-6 text-5xl font-semibold leading-tight">Create your secure farming account.</h1>
             <p className="mt-6 max-w-xl text-base leading-8 text-slate-300">
-              Join once, then sign in anytime to continue your crop planning, field decisions, and market tracking.
+              Create an account when you want a more personal workspace, secure access, and future account-based features.
             </p>
           </div>
 
@@ -50,7 +50,7 @@ export default function SignupPage() {
             <p className="text-xs font-semibold uppercase tracking-[0.3em] text-emerald-600">Create Account</p>
             <h2 className="mt-4 text-3xl font-semibold text-slate-950">Sign up for FieldScholar</h2>
             <p className="mt-3 text-sm leading-7 text-slate-600">
-              Your account keeps the platform private and your session secure.
+              Accounts are optional. Sign up if you want a secure profile and a smoother personalized experience.
             </p>
 
             <form className="mt-8 space-y-5" onSubmit={handleSubmit}>
@@ -123,6 +123,12 @@ export default function SignupPage() {
               Already have an account?{" "}
               <Link to="/login" className="font-semibold text-emerald-700 hover:text-emerald-600">
                 Log in
+              </Link>
+            </p>
+            <p className="mt-3 text-sm text-slate-500">
+              Want to explore first?{" "}
+              <Link to="/app/dashboard" className="font-semibold text-slate-900 hover:text-emerald-700">
+                Continue as guest
               </Link>
             </p>
           </div>

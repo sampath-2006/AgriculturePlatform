@@ -112,6 +112,30 @@ def geocode_city(city_name):
     }
 
 
+def reverse_geocode_coordinates(latitude, longitude):
+    """Reverse geocode coordinates to get city and state name."""
+    try:
+        payload = fetch_json(
+            settings.OPEN_METEO_GEOCODING_URL,
+            {
+                "latitude": latitude,
+                "longitude": longitude,
+                "language": "en",
+            },
+        )
+
+        results = payload.get("results") or []
+        if results:
+            result = results[0]
+            location_name = result.get("name", "Unknown Location")
+            state = result.get("admin1") or result.get("country", "Unknown")
+            return location_name, state
+        
+        return "Unknown Location", "Unknown"
+    except Exception:
+        return "Unknown Location", "Unknown"
+
+
 def fetch_weather(latitude, longitude):
     payload = fetch_json(
         settings.OPEN_METEO_FORECAST_URL,
@@ -201,9 +225,10 @@ def get_weather():
             latitude = float_in_range(lat, "Latitude", minimum=-90, maximum=90)
             longitude = float_in_range(lon, "Longitude", minimum=-180, maximum=180)
             weather_payload = fetch_weather(latitude, longitude)
+            location_name, state = reverse_geocode_coordinates(latitude, longitude)
             return success_response(build_weather_response(
-                "Current Field Location",
-                "Detected via geolocation",
+                location_name,
+                state,
                 latitude,
                 longitude,
                 weather_payload,

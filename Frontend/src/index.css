@@ -13,3 +13,53 @@ body {
   min-width: 320px;
   font-family: "Inter", "Segoe UI", sans-serif;
 }
+
+.market-map-marker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: 3px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.24);
+}
+
+.market-map-marker--high {
+  background: #16a34a;
+}
+
+.market-map-marker--average {
+  background: #f59e0b;
+}
+
+.market-map-marker--low {
+  background: #dc2626;
+}
+
+.market-map-marker--highlight {
+  width: 28px;
+  height: 28px;
+  animation: marketPulse 1.8s ease-in-out infinite;
+}
+
+.market-map-user-marker {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: #2563eb;
+  border: 3px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
+}
+
+@keyframes marketPulse {
+  0%,
+  100% {
+    transform: scale(1);
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.24);
+  }
+  50% {
+    transform: scale(1.18);
+    box-shadow: 0 14px 32px rgba(22, 163, 74, 0.35);
+  }
+}

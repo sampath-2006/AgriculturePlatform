@@ -6,12 +6,11 @@ import hashlib
 import html
 import logging
 import re
+import requests
 from xml.etree import ElementTree
 from urllib.parse import quote_plus
 
 from config import settings
-from utils.http_client import HTTP_SESSION
-
 CACHE_TTL_SECONDS = 300
 DEFAULT_ARTICLE_LIMIT = 12
 DEFAULT_CATEGORY = "all"
@@ -107,40 +106,7 @@ def _strip_html(value: str) -> str:
 
 
 def _fetch_article_metadata(article_url: str) -> dict:
-    try:
-        response = HTTP_SESSION.get(
-            article_url,
-            timeout=8,
-            headers={"User-Agent": USER_AGENT},
-        )
-        response.raise_for_status()
-        page = response.text
-    except Exception:
-        return {}
-
-    metadata = {}
-    patterns = {
-        "description": [
-            r'<meta\s+name="description"\s+content="([^"]+)"',
-            r'<meta\s+property="og:description"\s+content="([^"]+)"',
-        ],
-        "image": [
-            r'<meta\s+property="og:image"\s+content="([^"]+)"',
-            r'<meta\s+name="twitter:image"\s+content="([^"]+)"',
-        ],
-        "sourceName": [
-            r'<meta\s+property="og:site_name"\s+content="([^"]+)"',
-        ],
-    }
-
-    for key, regexes in patterns.items():
-        for pattern in regexes:
-            match = re.search(pattern, page, flags=re.IGNORECASE)
-            if match:
-                metadata[key] = html.unescape(match.group(1)).strip()
-                break
-
-    return metadata
+    return {}
 
 
 def _infer_category(title: str, description: str) -> str:
@@ -158,6 +124,10 @@ def _infer_category(title: str, description: str) -> str:
 
 
 def _build_description(article: dict, metadata: dict) -> str:
+    social_excerpt = _strip_html(article.get("socialtext", ""))
+    if social_excerpt:
+        return social_excerpt[:240].rstrip(".") + ("..." if len(social_excerpt) > 240 else "")
+
     description = metadata.get("description", "").strip()
     if description:
         return description[:240].rstrip(".") + ("..." if len(description) > 240 else "")
@@ -175,7 +145,7 @@ def _normalize_articles(articles: list[dict]) -> list[dict]:
         if not link:
             continue
 
-        metadata = _fetch_article_metadata(link)
+        metadata = {}
         title = _strip_html(article.get("title", "Latest agriculture update"))
         description = _build_description(article, metadata)
         source_name = metadata.get("sourceName") or _extract_domain_name(article.get("domain", ""))
@@ -195,6 +165,26 @@ def _normalize_articles(articles: list[dict]) -> list[dict]:
         })
 
     return normalized
+
+
+def _fetch_json(url: str, timeout_seconds: int):
+    response = requests.get(
+        url,
+        timeout=timeout_seconds,
+        headers={"User-Agent": USER_AGENT},
+    )
+    response.raise_for_status()
+    return response.json()
+
+
+def _fetch_text(url: str, timeout_seconds: int):
+    response = requests.get(
+        url,
+        timeout=timeout_seconds,
+        headers={"User-Agent": USER_AGENT},
+    )
+    response.raise_for_status()
+    return response.text
 
 
 def _build_trending_topics(articles: list[dict]) -> list[dict]:
@@ -250,14 +240,9 @@ def _build_google_news_rss_url(search_term: str, category: str) -> str:
 
 
 def _parse_google_news_rss(search_term: str, category: str, limit: int):
-    response = HTTP_SESSION.get(
-        _build_google_news_rss_url(search_term, category),
-        timeout=settings.REQUEST_TIMEOUT_SECONDS,
-        headers={"User-Agent": USER_AGENT},
-    )
-    response.raise_for_status()
-
-    root = ElementTree.fromstring(response.text)
+    rss_timeout = min(settings.REQUEST_TIMEOUT_SECONDS, 5)
+    rss_text = _fetch_text(_build_google_news_rss_url(search_term, category), rss_timeout)
+    root = ElementTree.fromstring(rss_text)
     items = root.findall(".//item")[:limit]
     articles = []
 
@@ -310,13 +295,7 @@ def get_news_payload(search_term: str = "", category: str = DEFAULT_CATEGORY, li
     provider_url = request_url
 
     try:
-        response = HTTP_SESSION.get(
-            request_url,
-            timeout=settings.REQUEST_TIMEOUT_SECONDS,
-            headers={"User-Agent": USER_AGENT},
-        )
-        response.raise_for_status()
-        payload = response.json()
+        payload = _fetch_json(request_url, min(settings.REQUEST_TIMEOUT_SECONDS, 4))
         articles = _normalize_articles(payload.get("articles", []))
     except Exception:
         logger.warning("Primary news provider failed; falling back to Google News RSS", exc_info=True)

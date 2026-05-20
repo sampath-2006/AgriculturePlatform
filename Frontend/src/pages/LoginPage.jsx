@@ -34,7 +34,7 @@ export default function LoginPage() {
             <p className="text-xs font-semibold uppercase tracking-[0.35em] text-emerald-300">FieldScholar</p>
             <h1 className="mt-6 text-5xl font-semibold leading-tight">Welcome back to your farming workspace.</h1>
             <p className="mt-6 max-w-xl text-base leading-8 text-slate-300">
-              Sign in to access crop guidance, weather updates, market intelligence, and your protected farming tools.
+              Sign in to keep your workspace personalized, save account-based activity, and access secure enhancements whenever you need them.
             </p>
           </div>
 
@@ -42,7 +42,7 @@ export default function LoginPage() {
             <p className="text-xs font-semibold uppercase tracking-[0.3em] text-emerald-600">Secure Login</p>
             <h2 className="mt-4 text-3xl font-semibold text-slate-950">Log in to continue</h2>
             <p className="mt-3 text-sm leading-7 text-slate-600">
-              Use your email and password to open your FieldScholar workspace.
+              Login is optional. Use your email and password when you want your account-based features and saved session.
             </p>
 
             <form className="mt-8 space-y-5" onSubmit={handleSubmit}>
@@ -89,6 +89,12 @@ export default function LoginPage() {
               New to FieldScholar?{" "}
               <Link to="/signup" className="font-semibold text-emerald-700 hover:text-emerald-600">
                 Create your account
+              </Link>
+            </p>
+            <p className="mt-3 text-sm text-slate-500">
+              Prefer to keep browsing first?{" "}
+              <Link to="/app/dashboard" className="font-semibold text-slate-900 hover:text-emerald-700">
+                Continue as guest
               </Link>
             </p>
           </div>

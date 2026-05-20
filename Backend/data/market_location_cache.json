@@ -1,0 +1,187 @@
+{
+  "__state__|telangana": {
+    "latitude": 17.8495919,
+    "longitude": 79.1151663,
+    "displayName": "Telangana, India"
+  },
+  "warangal|telangana": {
+    "latitude": 17.9820644,
+    "longitude": 79.5970954,
+    "displayName": "Warangal, Warangal mandal, Warangal, Telangana, 506002, India"
+  },
+  "khammam|telangana": {
+    "latitude": 17.2465351,
+    "longitude": 80.1500326,
+    "displayName": "Khammam, Khammam Urban mandal, Khammam, Telangana, 507003, India"
+  },
+  "mahbubnagar|telangana": {
+    "latitude": 16.7434538,
+    "longitude": 77.9923191,
+    "displayName": "Mahbubnagar, Mahabubnagar_Urban mandal, Mahabubnagar, Telangana, 509001, India"
+  },
+  "__state__|rajasthan": {
+    "latitude": 26.8105777,
+    "longitude": 73.7684549,
+    "displayName": "Rajasthan, India"
+  },
+  "__state__|west bengal": {
+    "latitude": 22.9964948,
+    "longitude": 87.6855882,
+    "displayName": "West Bengal, India"
+  },
+  "__state__|kerala": {
+    "latitude": 10.3528744,
+    "longitude": 76.5120396,
+    "displayName": "Kerala, India"
+  },
+  "__state__|gujarat": {
+    "latitude": 22.3850051,
+    "longitude": 71.745261,
+    "displayName": "Gujarat, India"
+  },
+  "darjeeling|west bengal": {
+    "latitude": 27.0377554,
+    "longitude": 88.263176,
+    "displayName": "Darjeeling, Darjeeling Pulbazar, Darjeeling, West Bengal, 734101, India"
+  },
+  "sabarkantha|gujarat": {
+    "latitude": 23.8688506,
+    "longitude": 73.013784,
+    "displayName": "Sabarkantha, Gujarat, India"
+  },
+  "ganganagar|rajasthan": {
+    "latitude": 25.9061389,
+    "longitude": 76.4815499,
+    "displayName": "Ganganagar, Allapur, Khandar Tehsil, Sawai Madhopur, Rajasthan, India"
+  },
+  "paschim bardhaman|west bengal": {
+    "latitude": 23.6002978,
+    "longitude": 87.3041301,
+    "displayName": "Paschim Bardhaman, West Bengal, India"
+  },
+  "kannur|kerala": {
+    "latitude": 11.8763836,
+    "longitude": 75.3737973,
+    "displayName": "Kannur, Kerala, 670004, India"
+  },
+  "ernakulam|kerala": {
+    "latitude": 10.0383947,
+    "longitude": 76.5074145,
+    "displayName": "Ernakulam, Kerala, India"
+  },
+  "__state__|tripura": {
+    "latitude": 23.7750823,
+    "longitude": 91.7025091,
+    "displayName": "Tripura, India"
+  },
+  "__state__|haryana": {
+    "latitude": 29.0,
+    "longitude": 76.0,
+    "displayName": "Haryana, India"
+  },
+  "mahendragarh-narnaul|haryana": {
+    "latitude": 28.0530574,
+    "longitude": 76.1136303,
+    "displayName": "Union Bank of India, NH11, Narnaul, Mahendragarh, Haryana, 123001, India"
+  },
+  "hissar|haryana": {
+    "latitude": 29.7016253,
+    "longitude": 76.3119463,
+    "displayName": "Hissar Ambala Road, Batta, Kalayat, Kaithal, Haryana, India"
+  },
+  "chhota udaipur|gujarat": {
+    "latitude": 22.2224345,
+    "longitude": 73.7778749,
+    "displayName": "Chhota Udaipur, Gujarat, India"
+  },
+  "gomati|tripura": {
+    "latitude": 23.4987407,
+    "longitude": 91.2999111,
+    "displayName": "Gomati, Tripura, India"
+  },
+  "palakad|kerala": {
+    "latitude": 10.7681928,
+    "longitude": 76.6521319,
+    "displayName": "Palakkad, Kerala, 678001, India"
+  },
+  "thiruvananthapuram|kerala": {
+    "latitude": 8.4882267,
+    "longitude": 76.947551,
+    "displayName": "Thiruvananthapuram, Kerala, 695001, India"
+  },
+  "__state__|nagaland": {
+    "latitude": 26.1630556,
+    "longitude": 94.5884911,
+    "displayName": "Nagaland, India"
+  },
+  "__state__|uttar pradesh": {
+    "latitude": 27.1303344,
+    "longitude": 80.859666,
+    "displayName": "Uttar Pradesh, India"
+  },
+  "__state__|odisha": {
+    "latitude": 20.5431241,
+    "longitude": 84.6897321,
+    "displayName": "Odisha, India"
+  },
+  "balasore|odisha": {
+    "latitude": 21.5006421,
+    "longitude": 86.919884,
+    "displayName": "Balasore, Station Road, Baleshwar, Baleshwar (M), Baleshwar, Odisha, 756001, India"
+  },
+  "kottayam|kerala": {
+    "latitude": 9.6287383,
+    "longitude": 76.6455326,
+    "displayName": "Kottayam, Kerala, India"
+  },
+  "vadodara(baroda)|gujarat": {
+    "latitude": 22.3108103,
+    "longitude": 73.1657471,
+    "displayName": "Compucare India Pvt Ltd, 203-210, RC Dutt Road, Alkapuri, Vadodara, Vadodara Rural Taluka, Vadodara, Gujarat, 390007, India"
+  },
+  "dimapur|nagaland": {
+    "latitude": 25.9041379,
+    "longitude": 93.7177609,
+    "displayName": "Dimapur, Nagaland, India"
+  },
+  "badaun|uttar pradesh": {
+    "latitude": 28.0649367,
+    "longitude": 79.043832,
+    "displayName": "Badaun, Uttar Pradesh, India"
+  },
+  "kozhikode(calicut)|kerala": {
+    "latitude": 11.2450558,
+    "longitude": 75.7754716,
+    "displayName": "Kozhikode, Kerala, 673001, India"
+  },
+  "south tripura|tripura": {
+    "latitude": 23.1708278,
+    "longitude": 91.638817,
+    "displayName": "South Tripura, Tripura, India"
+  },
+  "porbandar|gujarat": {
+    "latitude": 21.6029751,
+    "longitude": 69.8538067,
+    "displayName": "Porbandar, Gujarat, India"
+  },
+  "ajmer|rajasthan": {
+    "latitude": 26.4691,
+    "longitude": 74.639,
+    "displayName": "Ajmer, Ajmer Tehsil, Ajmer, Rajasthan, India"
+  },
+  "jaipur|rajasthan": {
+    "latitude": 26.9154576,
+    "longitude": 75.8189817,
+    "displayName": "Jaipur, Jaipur Municipal Corporation, Jaipur Tehsil, Jaipur, Rajasthan, 302001, India"
+  },
+  "dhenkanal|odisha": {
+    "latitude": 20.8351494,
+    "longitude": 85.6022305,
+    "displayName": "Dhenkanal, Odisha, India"
+  },
+  "alappuzha|kerala": {
+    "latitude": 9.5003416,
+    "longitude": 76.4123364,
+    "displayName": "Alappuzha, Kerala, India"
+  }
+}

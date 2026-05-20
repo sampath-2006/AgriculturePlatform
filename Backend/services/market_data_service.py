@@ -180,6 +180,76 @@ def get_history_entries():
     return list(entries)
 
 
+def build_rows_from_history(entries):
+    if not entries:
+        return []
+
+    latest_by_market = {}
+    for entry in entries:
+        market_key = "|".join([
+            str(entry.get("crop", "")).lower(),
+            str(entry.get("state", "")).lower(),
+            str(entry.get("district", "")).lower(),
+            str(entry.get("market", "")).lower(),
+        ])
+        current = latest_by_market.get(market_key)
+        candidate_key = (entry.get("date", ""), entry.get("updatedAt", ""))
+        current_key = (current.get("date", ""), current.get("updatedAt", "")) if current else ("", "")
+        if current is None or candidate_key >= current_key:
+            latest_by_market[market_key] = entry
+
+    ordered_entries = sorted(
+        latest_by_market.values(),
+        key=lambda item: (item.get("date", ""), item.get("updatedAt", ""), item.get("crop", "")),
+    )
+
+    rows = []
+    for entry in ordered_entries:
+        row = {
+            "crop": normalize_text(entry.get("crop")),
+            "state": normalize_text(entry.get("state")),
+            "district": normalize_text(entry.get("district")),
+            "market": normalize_text(entry.get("market")),
+            "price": parse_price(entry.get("price")),
+            "unit": normalize_text(entry.get("unit"), "Rs/qtl"),
+            "date": normalize_date(entry.get("date")),
+            "updatedAt": entry.get("updatedAt") or datetime.now(timezone.utc).isoformat(),
+            "sourceProvider": entry.get("sourceProvider", "agmarknet_ogd"),
+        }
+        row["id"] = slugify(
+            f"{row['crop']}-{row['state']}-{row['district']}-{row['market']}-{row['date']}"
+        )
+        row["changePercent"] = 0.0
+        row["change"] = "+0.0%"
+        row["trend"] = "Stable"
+        rows.append(row)
+
+    return rows
+
+
+def get_history_backed_payload():
+    entries = get_history_entries()
+    rows = build_rows_from_history(entries)
+    if not rows:
+        return get_cached_market_payload()
+
+    last_updated = max((row["updatedAt"] for row in rows), default="")
+    return {
+        "rows": rows,
+        "lastUpdated": last_updated,
+        "refreshIntervalSeconds": 8,
+        "transport": {
+            "mode": "polling",
+            "websocketSupported": False,
+            "websocketUrl": None,
+        },
+        "source": {
+            "provider": "history_fallback",
+            "apiUrl": str(settings.MARKET_HISTORY_FILE),
+        },
+    }
+
+
 def parse_selected_markets(markets):
     if not markets:
         return []
